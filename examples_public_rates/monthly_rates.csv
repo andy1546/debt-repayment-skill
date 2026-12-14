@@ -1,0 +1,6 @@
+# Synthetic-case monthly rates converted from published APRs (see SOURCES.md)
+debt_id,monthly_interest_rate
+A,0.02577
+B,0.02666
+C,0.00944
+D,0.00331

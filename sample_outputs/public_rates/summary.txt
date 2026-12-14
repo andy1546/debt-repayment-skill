@@ -1,0 +1,36 @@
+Debt Repayment Optimizer - Summary
+==================================
+Solver: PuLP 3.3.1 (CBC)
+Python: 3.14.6
+Tolerance: epsilon = 0.004100 HKD (scale-aware, max(1e-4, 1e-8*total_principal))
+
+Inputs (synthetic, interest rate fixed per debt):
+  Debt A: principal=200000.000000 HKD, monthly rate=0.02577
+  Debt B: principal=60000.000000 HKD, monthly rate=0.02666
+  Debt C: principal=120000.000000 HKD, monthly rate=0.00944
+  Debt D: principal=30000.000000 HKD, monthly rate=0.00331
+  Budget: 45000.000000 HKD/month for months 1..12
+
+Stage 1 (minimize total repayment):
+  C* (minimum total payment) = 447591.075600
+  status = Optimal
+
+Stage 2 (earliest payoff among min-cost schedules):
+  r* (earliest payoff month) = 12
+  feasibility statuses: h=1:Infeasible, h=2:Infeasible, h=3:Infeasible, h=4:Infeasible, h=5:Infeasible, h=6:Infeasible, h=7:Infeasible, h=8:Infeasible, h=9:Infeasible, h=10:Infeasible, h=11:Infeasible, h=12:Optimal
+
+Totals:
+  Total principal = 410000.000000
+  Total repayment = 447591.075600
+  Total interest = 37591.074786
+
+b_i,T = 0 confirmation:
+  Debt A: balance at month 12 = 0.000000
+  Debt B: balance at month 12 = 0.000000
+  Debt C: balance at month 12 = 0.000000
+  Debt D: balance at month 12 = 0.000000
+
+Self-checks:
+  budget (sum p_i,t <= M_t for all t): PASS
+  non-negative balances (b_i,t >= 0): PASS
+  total payment == principal + interest: PASS (diff=8.143e-04)

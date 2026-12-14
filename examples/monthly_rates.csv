@@ -1,0 +1,5 @@
+# Synthetic data - monthly interest rates (illustrative only, not real rates)
+debt_id,monthly_interest_rate
+A,0.025
+B,0.015
+C,0.010

@@ -1,0 +1,17 @@
+Independent verification report
+================================
+generated: 2026-12-14T01:59:31
+epsilon = 1e-04 ; reference tolerance = 1e-03
+
+# | Check                                                 | Expected                                                            | Actual                                                      | Difference | Result
+--+-------------------------------------------------------+---------------------------------------------------------------------+-------------------------------------------------------------+------------+-------
+1 | Budget cap (sum p_i,t <= M_t + eps)                   | <= 45000.000000 + 1e-04 every month                                 | max monthly sum = 38000.000500 (month 11)                   | 5.000e-04  | FAIL  
+2 | Payment bounds (0 <= p <= (1+r_i)*b_i,t-1)            | p >= 0 and p <= (1+r_i)*b_i,t-1                                     | min p = 0.000000, max upper-viol = 8.279e-04                | 8.279e-04  | FAIL  
+3 | Balances (b_i,t >= -eps, b_i,T = 0)                   | b_i,t >= -eps and b_i,T = 0                                         | min b = -8.279e-04, max|b_i,T| = 8.279e-04                  | 8.279e-04  | FAIL  
+4 | Identity (payments == principal + interest)           | 447591.075600 == 410000.000000 + 37591.074786                       | payments=447591.075600, principal+interest=447591.074786    | 8.143e-04  | FAIL  
+5 | Rebuilt balances match CSV balances                   | |b_rebuilt - b_csv| <= 1e-04                                        | max |diff| = 2.569e-05                                      | 2.569e-05  | PASS  
+6 | Last nonzero-payment month == r*                      | r* = 12                                                             | last nonzero payment month = 12                             | 0.000e+00  | PASS  
+7 | Reference check (greedy highest-rate-first)           | total ~= 447591.075600 (tol 1e-03), payoff = 12                     | greedy total = 447591.074829, payoff = 12                   | -7.715e-04 | PASS  
+8 | Input integrity (Nx12, ids match, no pay after clear) | 4 debts x 12 months; ids match input; no payment after debt cleared | 4 debts x 48 rows; ids_match=True; no_pay_after_clear=False | 1.000e+00  | FAIL  
+
+OVERALL: FAILURES DETECTED

@@ -1,0 +1,21 @@
+Debt Repayment - Optimizer vs Simple Rules
+========================================
+generated: 2026-12-14T02:54:54
+horizon T = 12 ; budget = 45000.000000 /month
+total principal = 410000.000000
+
+Results
+-------
+method                  total_interest  total_repayment  payoff_month  cleared
+----------------------  --------------  ---------------  ------------  -------
+optimizer               37591.074783    447591.075600    12            yes    
+highest_rate_first      37591.074829    447591.074829    12            yes    
+smallest_balance_first  57431.778492    467431.778492    12            yes    
+
+Checks
+------
+  [1] highest-rate-first total matches C* within 1e-03: PASS  (diff = -7.715e-04)
+  [2] smallest-balance-first total >= C*: PASS  (diff = +19840.702892)
+  [3] no rule beats the optimizer: PASS
+
+C* (optimizer total repayment) = 447591.075600

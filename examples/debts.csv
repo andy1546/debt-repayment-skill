@@ -1,0 +1,5 @@
+# Synthetic data - debt principal balances (illustrative only, not real liabilities)
+debt_id,currency,principal
+A,HKD,6000
+B,HKD,4000
+C,HKD,2000

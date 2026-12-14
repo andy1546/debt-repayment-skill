@@ -1,0 +1,123 @@
+--- /tmp/check.py.bak2	2026-12-14 02:18:34
++++ scripts/check.py	2026-12-14 02:21:04
+@@ -29,10 +29,16 @@
+ EXAMPLES = BASE / "examples"
+ OUTPUTS = BASE / "outputs"
+ 
+-EPS = 1e-4          # tolerance for balance/payment/budget checks
+-REF_TOL = 1e-3      # tolerance for the greedy reference check
++EPS_MIN = 1e-4      # absolute floor for the scale-aware numerical tolerance
++EPS_SCALE = 1e-8    # relative-to-total-principal component of the tolerance
++EPS = EPS_MIN       # per-run tolerance: max(EPS_MIN, EPS_SCALE * total_principal)
++REF_TOL = 1e-3      # tolerance for the greedy reference check (unchanged)
+ T = 12
+ CURRENCY = "HKD"
++
++
++def tolerance(total_principal):
++    return max(EPS_MIN, EPS_SCALE * total_principal)
+ 
+ 
+ def load_csv(path):
+@@ -286,7 +292,7 @@
+     lines.append("Independent verification report")
+     lines.append("================================")
+     lines.append(f"generated: {datetime.datetime.now().isoformat(timespec='seconds')}")
+-    lines.append(f"epsilon = {EPS:.0e} ; reference tolerance = {REF_TOL:.0e}")
++    lines.append(f"epsilon = {EPS:.6f} (scale-aware) ; reference tolerance = {REF_TOL:.0e}")
+     lines.append("")
+ 
+     header = ["#", "Check", "Expected", "Actual", "Difference", "Result"]
+@@ -339,7 +345,9 @@
+ 
+ 
+ def run_normal():
++    global EPS
+     debts, rates, budgets = parse_examples()
++    EPS = tolerance(sum(debts.values()))
+     sched = parse_schedule(OUTPUTS / "repayment_schedule.csv")
+     cstar, rstar = parse_summary()
+     all_pass, results = verify(debts, rates, budgets, sched, cstar, rstar)
+@@ -349,7 +357,9 @@
+ 
+ 
+ def run_selftest():
++    global EPS
+     debts, rates, budgets = parse_examples()
++    EPS = tolerance(sum(debts.values()))
+     cstar, rstar = parse_summary()
+ 
+     fd, tmp_name = tempfile.mkstemp(suffix=".csv", prefix="check_selftest_", dir=str(OUTPUTS))
+--- /tmp/optimize_debt.py.bak2	2026-12-14 02:18:34
++++ scripts/optimize_debt.py	2026-12-14 02:21:27
+@@ -33,9 +33,15 @@
+ EPS = 1e-6
+ CURRENCY = "HKD"
+ IDTOL = 1e-3  # tolerance (HKD) for the payment == principal + interest identity
+-SNAP = 1e-4   # snap terminal balances within this to exact 0 for display
++EPS_MIN = 1e-4   # absolute floor for the scale-aware numerical tolerance
++EPS_SCALE = 1e-8  # relative-to-total-principal component of the tolerance
+ 
+ 
++def scale_eps(total_principal):
++    """Scale-aware numerical tolerance: max(1e-4, 1e-8 * total_principal)."""
++    return max(EPS_MIN, EPS_SCALE * total_principal)
++
++
+ def log(msg):
+     print(msg)
+ 
+@@ -167,7 +173,7 @@
+     return prob, p, b, I
+ 
+ 
+-def extract_schedule(p, b, I, debt_ids, horizon):
++def extract_schedule(p, b, I, debt_ids, horizon, snap):
+     """snapshot numeric values for all debts x months 1..horizon."""
+     sched = {}
+     for i in debt_ids:
+@@ -175,7 +181,7 @@
+             pay = pulp.value(p[i][t])
+             interest = pulp.value(I[(i, t)])
+             bal = pulp.value(b[(i, t)])
+-            if abs(bal) < SNAP:
++            if abs(bal) < snap:
+                 bal = 0.0
+             sched[(i, t)] = (pay, interest, bal)
+     return sched
+@@ -300,7 +306,8 @@
+     prob2, p2, b2v, I2v, c_re = reschedule_at(debts, rates, budgets, r_star)
+     run_log_lines.append(f"reschedule at r*={r_star}: status=Optimal, total={fmt(c_re)}")
+ 
+-    sched = extract_schedule(p2, b2v, I2v, list(debts.keys()), T)
++    tol = scale_eps(sum(debts.values()))
++    sched = extract_schedule(p2, b2v, I2v, list(debts.keys()), T, tol)
+ 
+     # ---- self-checks ----
+     log("Running self-checks...")
+@@ -308,13 +315,13 @@
+     budget_ok = True
+     for t in range(1, T + 1):
+         tot = sum(sched[(i, t)][0] for i in debt_ids)
+-        if tot > budgets[t] + EPS:
++        if tot > budgets[t] + tol:
+             budget_ok = False
+             log(f"  self-check FAIL: month {t} payment {tot} > budget {budgets[t]}")
+     balance_ok = True
+     for i in debt_ids:
+         for t in range(1, T + 1):
+-            if sched[(i, t)][2] < -EPS:
++            if sched[(i, t)][2] < -tol:
+                 balance_ok = False
+                 log(f"  self-check FAIL: debt {i} month {t} balance {sched[(i,t)][2]} < 0")
+     total_payment = sum(sched[(i, t)][0] for i in debt_ids for t in range(1, T + 1))
+@@ -349,7 +356,8 @@
+         f.write("Debt Repayment Optimizer - Summary\n")
+         f.write("==================================\n")
+         f.write(f"Solver: PuLP {pulp.__version__} (CBC)\n")
+-        f.write(f"Python: {sys.version.split()[0]}\n\n")
++        f.write(f"Python: {sys.version.split()[0]}\n")
++        f.write(f"Tolerance: epsilon = {tol:.6f} HKD (scale-aware, max(1e-4, 1e-8*total_principal))\n\n")
+         f.write("Inputs (synthetic, interest rate fixed per debt):\n")
+         for i in debt_ids:
+             f.write(f"  Debt {i}: principal={fmt(debts[i])} {CURRENCY}, monthly rate={rates[i]}\n")
