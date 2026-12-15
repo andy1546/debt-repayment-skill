@@ -149,8 +149,9 @@ Developed with AI assistance from **WorkSwarm** (the JiuwenSwarm agent framework
   validated by a human.
 - `SKILL.md`, this `README.md`, and the packaging were written with AI assistance.
 
-Project: https://github.com/openJiuwen-ai/jiuwenswarm
-
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+## openJiuwen
+This Skill is designed for [JiuwenSwarm](https://github.com/openJiuwen-ai/jiuwenswarm) (openJiuwen).
